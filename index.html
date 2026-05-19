@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionBuddy - Enhance Your Fashion Sense</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --bg-light: #f1f2f6;
+            --white: #ffffff;
+            --amazon: #ff9900;
+            --flipkart: #2874f0;
+            --myntra: #ff3f6c;
+            --text-dark: #2f3542;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding-bottom: 50px;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 0.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 80px;
+        }
+
+        .logo {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 70px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary { background-color: var(--secondary); color: white; }
+        .btn-outline { border: 1px solid var(--secondary); background: transparent; color: var(--secondary); }
+        .btn-danger { background-color: var(--primary); color: white; }
+        .btn-add { background-color: var(--primary); color: white; font-size: 1.1rem; padding: 12px 24px; display: none; }
+
+        /* --- Hero Section --- */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://picsum.photos/seed/fashion/1200/400');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 4rem 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        /* --- Admin Toolbar --- */
+        .admin-toolbar {
+            text-align: center;
+            margin: 2rem 0;
+            display: none;
+        }
+
+        /* --- Grid Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* --- Product Card --- */
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img-container {
+            height: 250px;
+            overflow: hidden;
+            background: #eee;
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .platform-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 12px;
+            color: white;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge-amazon { background-color: var(--amazon); }
+        .badge-flipkart { background-color: var(--flipkart); }
+        .badge-myntra { background-color: var(--myntra); }
+
+        .card-body {
+            padding: 1rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-buy {
+            flex-grow: 1;
+            padding: 10px;
+            background-color: var(--secondary);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-buy:hover { background-color: #57606f; }
+
+        .admin-actions {
+            display: none;
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .btn-edit { background-color: #f1c40f; color: #fff; padding: 5px 10px; font-size: 0.9rem; }
+        .btn-delete { background-color: var(--primary); color: #fff; padding: 5px 10px; font-size: 0.9rem; }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal h2 { margin-bottom: 1.5rem; color: var(--secondary); }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .form-group input:focus { outline: 2px solid var(--secondary); border-color: transparent; }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+
+        /* --- Toast Notification --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1001;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein {
+            from {bottom: 0; opacity: 0;}
+            to {bottom: 30px; opacity: 1;}
+        }
+
+        @keyframes fadeout {
+            from {bottom: 30px; opacity: 1;}
+            to {bottom: 0; opacity: 0;}
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 1.8rem; }
+            header { padding: 0.5rem 1rem; flex-direction: column; gap: 10px; min-height: auto; }
+            .logo img { height: 50px; }
+            .admin-controls { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">
+            <img src="https://z-cdn-media.chatglm.cn/files/0a44448f-8083-439d-ab51-13a2f3a8a82f.png?auth_key=1879204282-2000bc083d5844a7b8931b9fa533646f-0-34720d1fb6467197d7d63c551c79f8c0" alt="Fashion Buddy Logo">
+        </a>
+        <div class="admin-controls">
+            <button id="adminLoginBtn" class="btn btn-outline">Admin Login</button>
+            <button id="logoutBtn" class="btn btn-danger" style="display: none;">Logout</button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Welcome to FashionBuddy</h1>
+        <p>Enhance Your Fashion Sense</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <!-- Admin Toolbar (Visible only when logged in) -->
+        <div class="admin-toolbar" id="adminToolbar">
+            <button class="btn btn-add" id="openAddModalBtn" style="display: inline-block;">
+                + Add New Product
+            </button>
+            <p style="color: var(--primary); font-size: 0.9rem; margin-top: 5px;">
+                Admin Mode Active
+            </p>
+        </div>
+
+        <!-- Product Grid -->
+        <main id="productGrid" class="product-grid">
+            <!-- Products will be injected here via JavaScript -->
+        </main>
+
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <h2>Admin Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="password">Enter Password</label>
+                    <input type="password" id="password" placeholder="Enter admin password" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-outline" onclick="toggleModal('loginModal', false)">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Login</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <h2 id="modalTitle">Add Product</h2>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-group">
+                    <label for="pName">Product Name</label>
+                    <input type="text" id="pName" required placeholder="e.g. Stylish Men's Watch">
+                </div>
+
+                <div class="form-group">
+                    <label for="pPrice">Price (₹)</label>
+                    <input type="number" id="pPrice" required placeholder="e.g. 1999">
+                </div>
+
+                <div class="form-group">
+                    <label for="pPlatform">Platform</label>
+                    <select id="pPlatform" required>
+                        <option value="amazon">Amazon</option>
+                        <option value="flipkart">Flipkart</option>
+                        <option value="myntra">Myntra</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="pImage">Image URL</label>
+                    <input type="url" id="pImage" required placeholder="https://example.com/image.jpg">
+                    <small style="color: #666;">Paste a direct link to the product image.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="pLink">Affiliate Link</label>
+                    <input type="url" id="pLink" required placeholder="https://amazon.in/...">
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-outline" onclick="toggleModal('productModal', false)">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast">Message here</div>
+
+    <script>
+        // --- State Management ---
+        const ADMIN_PASS = "2189"; // Password updated to 2189
+        let isAdmin = false;
+        let products = [];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            renderProducts();
+            updateUIState();
+        });
+
+        // --- Data Handling ---
+        function loadProducts() {
+            const stored = localStorage.getItem('fashionBuddyData');
+            if (stored) {
+                products = JSON.parse(stored);
+            } else {
+                products = [
+                    {
+                        id: 1715423001,
+                        name: "Men's Classic Cotton Shirt",
+                        price: 1299,
+                        platform: "amazon",
+                        image: "https://picsum.photos/seed/shirt/300/300",
+                        link: "https://amazon.in"
+                    },
+                    {
+                        id: 1715423002,
+                        name: "Women's Floral Print Dress",
+                        price: 2499,
+                        platform: "myntra",
+                        image: "https://picsum.photos/seed/dress/300/300",
+                        link: "https://myntra.com"
+                    },
+                    {
+                        id: 1715423003,
+                        name: "Wireless Noise-Canceling Headphones",
+                        price: 8999,
+                        platform: "flipkart",
+                        image: "https://picsum.photos/seed/headphones/300/300",
+                        link: "https://flipkart.com"
+                    }
+                ];
+                saveProducts();
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem('fashionBuddyData', JSON.stringify(products));
+        }
+
+        // --- Rendering ---
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1;">No products available.</p>';
+                return;
+            }
+
+            products.forEach(product => {
+                const card = document.createElement('article');
+                card.className = 'card';
+                
+                let badgeClass = '';
+                let platformName = '';
+                if(product.platform === 'amazon') { badgeClass = 'badge-amazon'; platformName = 'Amazon'; }
+                else if(product.platform === 'flipkart') { badgeClass = 'badge-flipkart'; platformName = 'Flipkart'; }
+                else { badgeClass = 'badge-myntra'; platformName = 'Myntra'; }
+
+                card.innerHTML = `
+                    <div class="card-img-container">
+                        <img src="${product.image}" alt="${product.name}" class="card-img" onerror="this.src='https://picsum.photos/seed/error/300/300'">
+                        <span class="platform-badge ${badgeClass}">${platformName}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">${formatCurrency(product.price)}</div>
+                        <div class="card-actions">
+                            <a href="${product.link}" target="_blank" class="btn-buy">Buy Now</a>
+                        </div>
+                        <div class="admin-actions" style="display: ${isAdmin ? 'flex' : 'none'}">
+                            <button class="btn btn-edit" onclick="openEditModal(${product.id})">Edit</button>
+                            <button class="btn btn-delete" onclick="deleteProduct(${product.id})">Remove</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- Auth & UI State ---
+        function updateUIState() {
+            const loginBtn = document.getElementById('adminLoginBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const toolbar = document.getElementById('adminToolbar');
+            const adminActions = document.querySelectorAll('.admin-actions');
+
+            if (isAdmin) {
+                loginBtn.style.display = 'none';
+                logoutBtn.style.display = 'block';
+                toolbar.style.display = 'block';
+                document.querySelectorAll('.admin-actions').forEach(el => el.style.display = 'flex');
+            } else {
+                loginBtn.style.display = 'block';
+                logoutBtn.style.display = 'none';
+                toolbar.style.display = 'none';
+                document.querySelectorAll('.admin-actions').forEach(el => el.style.display = 'none');
+            }
+        }
+
+        // --- Event Listeners: Login ---
+        document.getElementById('adminLoginBtn').addEventListener('click', () => {
+            toggleModal('loginModal', true);
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            isAdmin = false;
+            updateUIState();
+            renderProducts();
+            showToast("Logged out successfully");
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('password').value;
+            if (pass === ADMIN_PASS) {
+                isAdmin = true;
+                updateUIState();
+                renderProducts();
+                toggleModal('loginModal', false);
+                showToast("Welcome, Admin!");
+                document.getElementById('password').value = '';
+            } else {
+                alert("Incorrect Password!");
+            }
+        });
+
+        // --- Event Listeners: Add/Edit Product ---
+        document.getElementById('openAddModalBtn').addEventListener('click', () => {
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('modalTitle').innerText = "Add Product";
+            toggleModal('productModal', true);
+        });
+
+        document.getElementById('productForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('productId').value;
+            const name = document.getElementById('pName').value;
+            const price = parseFloat(document.getElementById('pPrice').value);
+            const platform = document.getElementById('pPlatform').value;
+            const image = document.getElementById('pImage').value;
+            const link = document.getElementById('pLink').value;
+
+            if (id) {
+                const index = products.findIndex(p => p.id == id);
+                if (index > -1) {
+                    products[index] = { id: parseInt(id), name, price, platform, image, link };
+                    showToast("Product updated successfully");
+                }
+            } else {
+                const newProduct = {
+                    id: Date.now(),
+                    name,
+                    price,
+                    platform,
+                    image,
+                    link
+                };
+                products.push(newProduct);
+                showToast("Product added successfully");
+            }
+
+            saveProducts();
+            renderProducts();
+            toggleModal('productModal', false);
+        });
+
+        // --- Global Functions ---
+        window.toggleModal = function(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        };
+
+        window.deleteProduct = function(id) {
+            if (confirm("Are you sure you want to remove this product?")) {
+                products = products.filter(p => p.id !== id);
+                saveProducts();
+                renderProducts();
+                showToast("Product removed");
+            }
+        };
+
+        window.openEditModal = function(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('productId').value = product.id;
+            document.getElementById('pName').value = product.name;
+            document.getElementById('pPrice').value = product.price;
+            document.getElementById('pPlatform').value = product.platform;
+            document.getElementById('pImage').value = product.image;
+            document.getElementById('pLink').value = product.link;
+            
+            document.getElementById('modalTitle').innerText = "Edit Product";
+            toggleModal('productModal', true);
+        };
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Close modal if clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
